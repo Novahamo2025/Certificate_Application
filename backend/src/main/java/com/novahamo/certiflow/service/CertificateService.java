@@ -33,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -282,7 +284,7 @@ public class CertificateService {
                 cert.getCategory().getCode(),
                 cert.getCategory().getName(),
                 cert.getCategory().getCertificateHeading(),
-                cert.getCategory().getCompletionPhrase(),
+                resolveCompletionPhrase(cert),
                 cert.getCategory().getAccentColor(),
                 cert.getStudentName(),
                 cert.getRollNumber(),
@@ -439,7 +441,7 @@ public class CertificateService {
                 c.getCategory().getCode(),
                 c.getCategory().getName(),
                 c.getCategory().getCertificateHeading(),
-                c.getCategory().getCompletionPhrase(),
+                resolveCompletionPhrase(c),
                 c.getCategory().getAccentColor(),
                 c.getStudentName(),
                 c.getRollNumber(),
@@ -467,6 +469,21 @@ public class CertificateService {
                 c.getCreatedAt(),
                 c.getUpdatedAt()
         );
+    }
+
+    private static final Pattern DURATION_PLACEHOLDER = Pattern.compile("\\{duration\\}", Pattern.CASE_INSENSITIVE);
+
+    public String resolveCompletionPhrase(Certificate c) {
+        String phrase = c.getCategory().getCompletionPhrase();
+        if (phrase == null) {
+            return "";
+        }
+        String duration = c.getDurationLabel() != null ? c.getDurationLabel().trim().toUpperCase() : "";
+        return DURATION_PLACEHOLDER
+                .matcher(phrase)
+                .replaceAll(Matcher.quoteReplacement(duration))
+                .replaceAll("\\s{2,}", " ")
+                .trim();
     }
 
     public String resolveDescription(Certificate c, OrganizationSettings settings) {

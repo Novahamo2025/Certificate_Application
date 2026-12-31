@@ -273,9 +273,12 @@ export const CategoriesPage: React.FC = () => {
                 required
                 value={form.completionPhrase}
                 onChange={(e) => setForm((f) => ({ ...f, completionPhrase: e.target.value }))}
-                placeholder="e.g. FOR OUTSTANDING PERFORMANCE IN"
+                placeholder="e.g. FOR SUCCESSFULLY PARTICIPATING {DURATION} WORKSHOP ON"
                 className="w-full rounded-xl border border-[#cfd9d4] px-3 py-2 text-sm"
               />
+              <p className="text-[11px] text-[#5e746d] mt-1">
+                Optional placeholder: <code>{'{DURATION}'}</code> (replaced by each certificate&apos;s Duration field).
+              </p>
             </div>
 
             <div>

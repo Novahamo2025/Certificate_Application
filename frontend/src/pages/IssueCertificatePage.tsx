@@ -20,7 +20,7 @@ import type {
   OrganizationSettings,
   StudentType,
 } from '../types';
-import { resolveTemplateDescription } from '../utils/exportCertificate';
+import { resolveCompletionPhrase, resolveTemplateDescription } from '../utils/exportCertificate';
 
 interface IssueCertificatePageProps {
   organization: OrganizationSettings;
@@ -677,7 +677,7 @@ export const IssueCertificatePage: React.FC<IssueCertificatePageProps> = ({
                 verifyUrl: previewVerifyUrl,
                 certificateHeading: activeCategory?.certificateHeading ?? 'CERTIFICATE OF PARTICIPATION',
                 completionPhrase:
-                  activeCategory?.completionPhrase ?? 'FOR SUCCESSFULLY COMPLETING COURSE ON',
+                  resolveCompletionPhrase(activeCategory?.completionPhrase ?? 'FOR SUCCESSFULLY COMPLETING COURSE ON', form.durationLabel),
                 studentName: form.studentName || 'STUDENT NAME',
                 rollNumber: form.rollNumber || undefined,
                 programTitle: form.programTitle || 'PROGRAM / COURSE TITLE',
