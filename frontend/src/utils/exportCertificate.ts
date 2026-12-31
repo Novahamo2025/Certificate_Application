@@ -72,6 +72,17 @@ export function formatDateRange(startDate?: string | null, endDate?: string | nu
   return `${start} TO ${end}`;
 }
 
+export function resolveCompletionPhrase(
+  template: string,
+  duration?: string | null,
+): string {
+  const normalizedDuration = (duration ?? '').trim().toUpperCase();
+  return template
+    .replace(/\{duration\}/gi, normalizedDuration)
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export function resolveTemplateDescription(
   template: string,
   values: {

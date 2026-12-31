@@ -268,4 +268,65 @@ class CertificateApiIntegrationTest {
                 .andExpect(jsonPath("$.certificates[0].institution").value("CUSTOM ROW UNIVERSITY"))
                 .andExpect(jsonPath("$.certificates[1].institution").value("DEFAULT BATCH COLLEGE"));
     }
+
+    @Test
+    void workshopCompletionPhraseUsesDynamicDuration() throws Exception {
+        Cookie session = loginAs("admin", "Admin@123");
+
+        String categoriesJson = mockMvc.perform(get("/api/categories").cookie(session))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        long workshopId = objectMapper.readTree(categoriesJson).get(3).get("id").asLong();
+
+        String payload = """
+                {
+                  "categoryId": %d,
+                  "studentType": "INSIDE_INSTITUTE",
+                  "institution": "SREE VENKATESWARA COLLEGE OF ENGINEERING",
+                  "programTitle": "ENGLISH COMMUNICATION WORKSHOP",
+                  "durationLabel": "Three Days",
+                  "startDate": "2026-12-14",
+                  "endDate": "2026-12-16",
+                  "students": [
+                    {
+                      "studentName": "TEST STUDENT"
+                    }
+                  ]
+                }
+                """.formatted(workshopId);
+
+        MvcResult result = mockMvc.perform(post("/api/certificates/bulk")
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.certificates[0].completionPhrase").value("FOR SUCCESSFULLY PARTICIPATING THREE DAYS WORKSHOP ON"))
+                .andReturn();
+
+        String code = objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("certificates").get(0).get("certificateCode").asText();
+
+        mockMvc.perform(get("/api/public/verify/{code}", code))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completionPhrase").value("FOR SUCCESSFULLY PARTICIPATING THREE DAYS WORKSHOP ON"));
+
+        // Blank duration collapses cleanly without double spaces
+        String blankPayload = """
+                {
+                  "categoryId": %d,
+                  "studentName": "BLANK DURATION STUDENT",
+                  "programTitle": "ENGLISH COMMUNICATION WORKSHOP",
+                  "durationLabel": "",
+                  "startDate": "2026-12-14",
+                  "endDate": "2026-12-16"
+                }
+                """.formatted(workshopId);
+
+        mockMvc.perform(post("/api/certificates")
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(blankPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.completionPhrase").value("FOR SUCCESSFULLY PARTICIPATING WORKSHOP ON"));
+    }
 }
